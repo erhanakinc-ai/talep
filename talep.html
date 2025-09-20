@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akıllı Talep Formu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 p-4 md:p-8">
+
+  <div class="max-w-xl mx-auto bg-white p-6 rounded-2xl shadow-lg">
+    <header class="text-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Akıllı Talep Formu</h1>
+      <p class="text-gray-600 mt-2">Talebinizi gönderin, size en uygun evleri biz bulalım.</p>
+    </header>
+
+    <!-- FORM -->
+    <form id="talepForm" class="space-y-4">
+      <input type="text" id="musteriAdi" placeholder="Ad Soyad" class="w-full p-2 border rounded" required>
+      <input type="number" id="maxButce" placeholder="Maksimum Bütçe (TL)" class="w-full p-2 border rounded" required>
+      <input type="text" id="talepKonum" placeholder="İstenen Mahalle" class="w-full p-2 border rounded" required>
+      <input type="text" id="odaSayisi" placeholder="Oda Sayısı (örn: 3+1)" class="w-full p-2 border rounded" required>
+      <input type="text" id="keywords" placeholder="Özellikler (örn: manzaralı, asansör)" class="w-full p-2 border rounded">
+      
+      <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition">
+        Talebini Gönder
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const talepForm = document.getElementById('talepForm');
+
+    // BURAYA KENDİ BİLGİLERİNİ YAZ
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzeUz3A73jQHyKlOENqPVwHsvrDCvpR-1aLctkmiit94l_wJZitmErYn_DIf3ua-56A/exec";
+    const WEBHOOK_TOKEN = "GnC_2025_Token_X9jklp!";
+
+    talepForm.addEventListener('submit', function(e){
+      e.preventDefault();
+
+      const data = {
+        adsoyad: document.getElementById('musteriAdi').value,
+        telefon: "",
+        email: "",
+        talepMetni: "Formdan gelen talep",
+        butce: document.getElementById('maxButce').value,
+        konum: document.getElementById('talepKonum').value,
+        oda: document.getElementById('odaSayisi').value,
+        keywords: document.getElementById('keywords').value,
+        _x_token: WEBHOOK_TOKEN
+      };
+
+      fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+      .then(res => res.json())
+      .then(res => {
+        if(res.status === 200){
+          alert("Talebiniz başarıyla alındı!");
+          talepForm.reset();
+        } else {
+          alert("Hata: " + res.message);
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Bağlantı hatası, lütfen tekrar deneyin.");
+      });
+    });
+  </script>
+</body>
+</html>
